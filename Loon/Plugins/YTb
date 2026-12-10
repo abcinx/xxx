@@ -1,0 +1,28 @@
+
+#!name=YouTube & YouTube Music
+#!desc=YouTube 广告过滤与播放优化（Loon）
+#!date=2026-12-10
+
+[Rule]
+# 仅阻断 Googlevideo QUIC，确保视频请求走 TCP
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+
+[URL Rewrite]
+# 去除广告分级参数
+(^https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+) 302 $1$2$3
+
+# 拦截明确带有 oad 参数的广告请求
+^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(dclk_video_ads|videoplayback\?)).*&oad reject-200
+
+# YouTube 广告统计与跟踪
+^https?:\/\/(www|s|m)\.youtube\.com\/api\/stats\/ads reject-200
+^https?:\/\/(www|s|m)\.youtube\.com\/(pagead|ptracking) reject-200
+^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?.*adcontext reject-200
+^https?:\/\/(www|s)\.youtube\.com\/pcs\/activeview reject-200
+
+[Script]
+# YouTube API 响应过滤
+http-response ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse|next|player|player\/ad_break|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config)(\?(.*))?$ script-path=https://raw.githubusercontent.com/abcinx/xxx/refs/heads/main/Loon/Scripts/youtube.response.js, requires-body=true, binary-body-mode=true, tag=youtube.response
+
+[MITM]
+hostname = *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com, m.youtube.com
