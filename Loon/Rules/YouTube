@@ -1,0 +1,11 @@
+# YouTube
+DOMAIN-SUFFIX,youtube.com
+DOMAIN-SUFFIX,youtube-nocookie.com
+DOMAIN-SUFFIX,youtu.be
+DOMAIN-SUFFIX,ytimg.com
+DOMAIN-SUFFIX,youtubei.googleapis.com
+DOMAIN-SUFFIX,yt3.ggpht.com
+DOMAIN-SUFFIX,googlevideo.com
+# YouTube Music
+DOMAIN,music.youtube.com
+DOMAIN-SUFFIX,music.youtube.com
