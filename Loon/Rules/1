@@ -1,1 +1,79 @@
+[Rule]
+# Telegram
+DOMAIN-SUFFIX,t.me,Telegram
+DOMAIN-SUFFIX,telegram.org,Telegram
+DOMAIN-SUFFIX,telegram.me,Telegram
+DOMAIN-SUFFIX,telegram.dog,Telegram
+DOMAIN-SUFFIX,telegram.space,Telegram
+DOMAIN-SUFFIX,telegra.ph,Telegram
+DOMAIN-SUFFIX,graph.org,Telegram
+DOMAIN-SUFFIX,telegram-cdn.org,Telegram
+DOMAIN-SUFFIX,cdn-telegram.org,Telegram
+DOMAIN-SUFFIX,telesco.pe,Telegram
+DOMAIN-SUFFIX,comments.app,Telegram
+DOMAIN-SUFFIX,tdesktop.com,Telegram
+IP-CIDR,91.108.4.0/22,Telegram,no-resolve
+IP-CIDR,91.108.8.0/22,Telegram,no-resolve
+IP-CIDR,91.108.12.0/22,Telegram,no-resolve
+IP-CIDR,91.108.16.0/22,Telegram,no-resolve
+IP-CIDR,91.108.20.0/22,Telegram,no-resolve
+IP-CIDR,91.108.56.0/22,Telegram,no-resolve
+IP-CIDR,149.154.160.0/20,Telegram,no-resolve
+IP-CIDR,185.76.151.0/24,Telegram,no-resolve
+IP-CIDR,91.105.192.0/23,Telegram,no-resolve
+IP-CIDR6,2001:b28:f23c::/48,Telegram,no-resolve
+IP-CIDR6,2001:b28:f23d::/48,Telegram,no-resolve
+IP-CIDR6,2001:b28:f23f::/48,Telegram,no-resolve
+IP-CIDR6,2001:67c:4e8::/48,Telegram,no-resolve
+IP-CIDR6,2a0a:f280::/32,Telegram,no-resolve
+# Google
+DOMAIN-SUFFIX,google.com,Google
+DOMAIN-SUFFIX,googleapis.com,Google
+DOMAIN-SUFFIX,googleapis.cn,Google
+DOMAIN-SUFFIX,gstatic.com,Google
+DOMAIN-SUFFIX,googleusercontent.com,Google
+DOMAIN-SUFFIX,googlevideo.com,Google
+DOMAIN-SUFFIX,gvt1.com,Google
+DOMAIN-SUFFIX,gvt2.com,Google
+DOMAIN-SUFFIX,ggpht.com,Google
+DOMAIN-SUFFIX,1e100.net,Google
+DOMAIN-SUFFIX,withgoogle.com,Google
+# YouTube
+DOMAIN-SUFFIX,youtube.com,YouTube
+DOMAIN-SUFFIX,youtube-nocookie.com,YouTube
+DOMAIN-SUFFIX,youtu.be,YouTube
+DOMAIN-SUFFIX,ytimg.com,YouTube
+DOMAIN-SUFFIX,youtubei.googleapis.com,YouTube
+DOMAIN-SUFFIX,yt3.ggpht.com,YouTube
+DOMAIN-SUFFIX,googlevideo.com,YouTube
+# YouTube Music
+DOMAIN,music.youtube.com,YouTube
+DOMAIN-SUFFIX,music.youtube.com,YouTube
+# ChatGPT / OpenAI
+DOMAIN-SUFFIX,chatgpt.com,ChatGPT
+DOMAIN-SUFFIX,chat.com,ChatGPT
+DOMAIN-SUFFIX,openai.com,ChatGPT
+DOMAIN-SUFFIX,openai.org,ChatGPT
+DOMAIN-SUFFIX,oaistatic.com,ChatGPT
+DOMAIN-SUFFIX,oaiusercontent.com,ChatGPT
+DOMAIN-SUFFIX,auth0.com,ChatGPT
+DOMAIN-SUFFIX,arkoselabs.com,ChatGPT
+DOMAIN-SUFFIX,statsig.com,ChatGPT
+DOMAIN-SUFFIX,featuregates.org,ChatGPT
+DOMAIN-SUFFIX,intercom.io,ChatGPT
+DOMAIN-SUFFIX,intercomcdn.com,ChatGPT
+DOMAIN-SUFFIX,sentry.io,ChatGPT
+DOMAIN-SUFFIX,segment.io,ChatGPT
+DOMAIN-SUFFIX,segment.com,ChatGPT
+# 局域网直连
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+IP-CIDR6,fc00::/7,DIRECT,no-resolve
+IP-CIDR6,fe80::/10,DIRECT,no-resolve
 
+GEOIP,CN,DIRECT
+
+FINAL,PROXY
