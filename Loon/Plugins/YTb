@@ -1,36 +1,34 @@
 
-#!name = YouTube 去广告增强版
-#!desc = 精简版 YouTube 去广告插件，支持首页、搜索、Shorts 和播放器广告过滤，并支持后台播放。需要安装并信任 MITM 证书。
-#!tag = YouTube, 去广告
-#!date = 2026-11-07
-
-[Argument]
-background_playback = switch,true,tag=后台播放,desc=切换应用或锁屏后继续播放普通视频音频。直播和受限制内容仍由 YouTube 决定是否允许后台播放
+#!name = YouTube & YouTube Music
+#!desc = YouTube 去广告增强版，基于响应脚本过滤广告。
+#!date = 2026-07-19
 
 [Rule]
-# 让 YouTube API 和媒体请求从 QUIC 回退到 TCP，以便 MITM 检查。
-AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
-AND,((DOMAIN,youtubei-att.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
-AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,QUIC)),REJECT
-AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
 
 [Rewrite]
-# 处理 YouTube 应用初始化播放请求。
-request if ${url} ~= /^https:\/\/[a-z0-9-]+\.googlevideo\.com\/initplayback(?:\?[^#]*)?$/i && ${request.method} == "POST" && ${request.header['User-Agent']} ~= /(?:^|\s)com\.google\.ios\.youtube\//i then reject_video(200)
+# Googlevideo 播放参数调整。
+request if ${url} ~= /^(https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+)$/ as tier then redirect(302, "${tier.1}${tier.2}${tier.3}")
 
-# 清除媒体连接的备用连接提示。
-^https://(?:[\w-]+\.)*googlevideo\.com(?::443)?/ response-header-replace Alt-Svc clear
+# 拦截 Googlevideo 广告媒体请求。
+request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(?:dclk_video_ads|videoplayback\?)).+&oad/i then reject(200)
 
+# 拦截 YouTube 广告统计请求。
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/api\/stats\/ads/i then reject(200)
+
+# 拦截 YouTube 页面广告和追踪请求。
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/(?:pagead|ptracking)/i then reject(200)
+
+# 拦截 QoE 广告统计请求。
+request if ${url} ~= /^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?.*adcontext/i then reject(200)
+
+# 拦截 ActiveView 广告请求。
+request if ${url} ~= /^https?:\/\/(?:www|s)\.youtube\.com\/pcs\/activeview/i then reject(200)
 
 [Script]
-# YouTube 播放请求与广告配置处理。
-http-request ^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(?:player|get_watch)(?:\?[^#]*)?$|^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/player\/ad_break(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/request.min.js,requires-body=true,binary-body-mode=true,timeout=10,tag=YouTube 播放请求与广告过滤
-
-# 首页、搜索和 Shorts 信息流广告过滤。
-http-response ^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(browse|next|search)(\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=true,binary-body-mode=true,timeout=10,tag=YouTube 信息流广告过滤
-
-# 视频播放响应处理与后台播放。
-http-response ^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/(player|get_watch)(\?[^#]*)?$|^https:\/\/(?:youtubei(?:-att)?\.googleapis\.com|(?:www\.|m\.|music\.)?youtube\.com)\/youtubei\/v1\/reel\/reel_watch_sequence(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/devchristian1337/loon-plugins/refs/heads/main/Scripts/YouTube/response.min.js,requires-body=true,binary-body-mode=true,timeout=10,argument=[{background_playback}],tag=YouTube 播放响应与后台播放
+# YouTube 响应处理。
+response if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config)(?:\?.*)?$/i then script("https://raw.githubusercontent.com/abcinx/xxx/refs/heads/main/Loon/Scripts/youtube.response.js") with requires_body=true, binary_body_mode=true, tag="youtube.response"
 
 [Mitm]
-hostname = youtubei.googleapis.com, youtubei-att.googleapis.com, youtube.com, www.youtube.com, m.youtube.com, music.youtube.com, *.googlevideo.com
+hostname = *.googlevideo.com, youtubei.googleapis.com
