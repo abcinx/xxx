@@ -1,30 +1,31 @@
 
 #!name = YouTube & YouTube Music
-#!desc = YouTube 去广告增强版，基于响应脚本过滤广告。
-#!date = 2026-07-19
+#!desc = YouTube / YouTube Music 去广告增强版，响应脚本过滤广告，优化播放请求及广告追踪拦截。
+#!date = 2026-12-14
 
 [Rule]
+# 拦截 QUIC，避免 UDP 绕过代理规则。
 AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
 AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
 
 [Rewrite]
 # Googlevideo 播放参数调整。
-request if ${url} ~= /^(https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads).+?)&ctier=L(&.+?),ctier,(.+)$/ as tier then redirect(302, "${tier.1}${tier.2}${tier.3}")
+request if ${url} ~= /^(https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads)[^?]+?\?[^#]*?)&ctier=L(&[^#]*)?$/i as tier then redirect(302, "${tier.1}${tier.2}")
 
 # 拦截 Googlevideo 广告媒体请求。
-request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(?:dclk_video_ads|videoplayback\?)).+&oad/i then reject(200)
+request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(?:dclk_video_ads|videoplayback\?))[^#]*[?&]oad(?:[=&]|$)/i then reject(200)
 
 # 拦截 YouTube 广告统计请求。
-request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/api\/stats\/ads/i then reject(200)
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/api\/stats\/ads(?:[/?]|$)/i then reject(200)
 
 # 拦截 YouTube 页面广告和追踪请求。
-request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/(?:pagead|ptracking)/i then reject(200)
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/(?:pagead|ptracking)(?:[/?]|$)/i then reject(200)
 
 # 拦截 QoE 广告统计请求。
-request if ${url} ~= /^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?.*adcontext/i then reject(200)
+request if ${url} ~= /^https?:\/\/s\.youtube\.com\/api\/stats\/qoe\?[^#]*[&?]adcontext(?:[=&]|$)/i then reject(200)
 
 # 拦截 ActiveView 广告请求。
-request if ${url} ~= /^https?:\/\/(?:www|s)\.youtube\.com\/pcs\/activeview/i then reject(200)
+request if ${url} ~= /^https?:\/\/(?:www|s)\.youtube\.com\/pcs\/activeview(?:[/?]|$)/i then reject(200)
 
 [Script]
 # YouTube 响应处理。
