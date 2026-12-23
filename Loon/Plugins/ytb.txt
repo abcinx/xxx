@@ -1,0 +1,33 @@
+#!name = YouTube 去广告
+#!desc = YouTube 去广告增强版，响应脚本过滤广告，拦截 QUIC 及广告追踪请求，补全 youtube.com Mitm 与 player/ad_break 匹配。
+#!date = 2026-12-23
+
+[Rule]
+# 拦截 QUIC，避免 UDP/HTTP3 绕过代理与重写规则。
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+AND,((DOMAIN-SUFFIX,youtube.com),(PROTOCOL,UDP)),REJECT
+
+[Rewrite]
+# Googlevideo 播放参数调整（兼容 &ctier=L 与首个参数 ?ctier=L&）。
+request if ${url} ~= /^(https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads)[^?]+?\?[^#]*?)&ctier=L(&[^#]*)?$/i as tier then redirect(302, "${tier.1}${tier.2}")
+request if ${url} ~= /^(https?:\/\/[\w-]+\.googlevideo\.com\/(?!dclk_video_ads)[^?]+?\?)ctier=L&([^#]*)$/i as tier then redirect(302, "${tier.1}${tier.2}")
+
+# 拦截 Googlevideo 广告媒体请求（如 initplayback?...&oad）。
+request if ${url} ~= /^https?:\/\/[\w-]+\.googlevideo\.com\/(?!(?:dclk_video_ads|videoplayback\?))[^#]*[?&]oad(?:[=&]|$)/i then reject(200)
+
+# 拦截 YouTube 广告统计、页面广告、追踪及中插广告信息请求。
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/(?:api\/stats\/ads|pagead|ptracking|get_midroll_info)(?:[/?]|$)/i then reject(200)
+
+# 拦截 QoE 广告统计请求。
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/api\/stats\/qoe\?(?:[^#]*&)?adcontext(?:[=&]|$)/i then reject(200)
+
+# 拦截 ActiveView 广告请求。
+request if ${url} ~= /^https?:\/\/(?:www|s|m)\.youtube\.com\/pcs\/activeview(?:[/?]|$)/i then reject(200)
+
+[Script]
+# YouTube 响应处理（补全 player/ad_break）。
+response if ${url} ~= /^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(?:browse|next|player(?:\/ad_break)?|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch|log_event|config)(?:\?.*)?$/i then script("https://raw.githubusercontent.com/abcinx/xxx/refs/heads/main/Loon/Scripts/youtube.response.js") with requires_body=true, binary_body_mode=true, tag="youtube.response"
+
+[Mitm]
+hostname = *.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com, m.youtube.com
